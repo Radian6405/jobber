@@ -1,0 +1,9 @@
+{
+  "google_email": "you@example.com",
+  "spreadsheet_id": "YOUR_GOOGLE_SHEET_ID",
+  "sheet_tab": "Sheet1",
+  "legacy_first_row": 2,
+  "legacy_last_row": 1,
+  "timezone": "Asia/Kolkata",
+  "credentials_path": "~/.google_workspace_mcp/credentials/you@example.com.json"
+}

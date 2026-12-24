@@ -1,0 +1,6 @@
+# personal data (local only): config, state, career pages, custom adapters
+data/
+# throwaway working files / probes
+*.tmp
+__pycache__/
+*.pyc
