@@ -15,7 +15,7 @@ Each workflow is a playbook in `.opencode/commands/` triggered from chat:
 | `careers_finder` | `/careers_finder [slug]` | Same as `linkedin_finder`, but reads jobs from the career pages registered in `data/career_pages.json` (same requirements, salary rule and output). |
 | `add_career_page` | `/add_career_page <url>` | Probes a career page, figures out how to fetch its jobs, verifies it, and records the site + fetch instructions in `data/career_pages.json` / `data/career-pages.md`. |
 | `email_update` | `/email_update` | Scans new Gmail mail for application replies, classifies them (ack, assessment, interview, offer, rejected…), and updates the sheet. |
-| `commit_updates` | `/commit_updates` | Commits any new workflows, career pages, tooling or tracked-state changes to git in logical commits. |
+| `commit_updates` | `/commit_updates` | Commits & pushes workflow/tooling changes to the public repo and a generic-message data snapshot of `data/` to a separate private repo. |
 
 ## Typical flow
 
@@ -27,9 +27,10 @@ Each workflow is a playbook in `.opencode/commands/` triggered from chat:
 
 ## `data/` — your personal data (local only, git-ignored)
 
-Everything user-specific lives in **`data/`**, which is **not tracked by git**
-(only the empty template `data.example/config.json` is). Keep it on disk / back
-it up separately; the repo itself stays free of personal data.
+Everything user-specific lives in **`data/`**, which is **not tracked by the public repo**
+(only the empty template `data.example/config.json` is). It can be backed up as its own
+**private git repo** nested at `data/` (e.g. `jobber-data`) — `/commit_updates` commits
+and pushes both repos, using generic messages for the private one.
 
 - `data/config.json` — your Google email, spreadsheet ID, sheet tab, legacy row range, credentials path.
 - `data/state/` — tracked jobs, pending shortlist, Gmail cursor, scratch files.

@@ -1,57 +1,75 @@
 ---
-description: Run commit_updates - commit any new changes to workflows, career pages, tooling or the tracked data workflows depend on
+description: Run commit_updates - commit and push workflow/tooling changes to the public jobber repo and personal data snapshots to the private jobber-data repo
 ---
 
 You are running the **commit_updates** workflow for the jobber project in
 `D:\Coding\jobber`. Read `AGENTS.md` and `output-formats.md` (template 5) first.
 
-Goal: put everything that changed since the last commit — new/changed workflow
-playbooks, career-page tooling, docs and scripts — into clean git commits, then
-report.
+Goal: commit everything that changed since the last run and push it to GitHub,
+across **two separate git repos**:
 
-**`data/` is git-ignored, local-only personal data** (config, state, career-page
-registry, custom site adapters) — never `git add` or commit anything under it,
-even with `-f`. Only `data.example/` is tracked. If the user changed something
-under `data/` (state, a new career page registry entry/adapter) that is expected
-and simply stays local; mention it briefly under **Skipped / ignored** only when
-relevant (it won't show in `git status`).
+| Repo | Location | Remote | Contents |
+| --- | --- | --- | --- |
+| `jobber` (**public**) | repo root `D:\Coding\jobber` | `origin` → `Radian6405/jobber` | workflows, docs, scripts, `data.example/` — `data/` is git-ignored and never committed here |
+| `jobber-data` (**private**) | `data/` (its own nested git repo) | `origin` → `Radian6405/jobber-data` | personal `config.json`, `state/*.json`, `career_pages.json`, `career-pages.md`, `sites/*.py` |
 
-Never push, never force-push, never rewrite history, never touch credentials.
-`__pycache__/` and `*.tmp` are git-ignored throwaway files — never commit them.
+Rules:
+- **Never** stage/commit `data/` in the public repo (even with `-f`); **never**
+  commit secrets or the OAuth credentials JSON (it lives outside the repo anyway).
+- Normal `git push` only — never force-push, never rewrite history, never push
+  the private data repo anywhere public.
+- Data-repo commit messages must be **sanitized/generic** — e.g.
+  `chore: data snapshot` (or `chore: data snapshot - shortlist update`). Never
+  put emails, sheet IDs, company names or personal details in commit messages.
+- `__pycache__/`, `*.tmp`, `data/state/scratch/` are git-ignored — never commit them.
 
 ## Steps
 
-1. **Check state**:
-   - `git status --short` → list of modified / untracked files.
-   - `git diff --stat` (unstaged) and `git diff --cached --stat` (already staged).
-   - If there is nothing to commit (working tree clean and staging area empty):
-     output template 5 in its "nothing to commit" form with the last commit line
-     from `git log --oneline -n 1` and stop.
-2. **Review and safety check**:
-   - Inspect what changed (`git diff <files>` or read new files) so commit messages
-     describe the real change. Never commit secrets, credentials, tokens, cookies
-     or personal mail bodies. If a staged/untracked file looks like a secret or
-     throwaway scratch, do not commit it — note it in **Skipped / ignored**.
-   - Expected commit-worthy paths (only commit what actually changed):
+1. **Check both repos**:
+   - Public: `git status --short`; `git diff --stat`; `git diff --cached --stat`.
+   - Data: `git -C data status --short`; `git -C data diff --stat`.
+   - If both are clean and nothing is staged → output template 5 in its
+     "nothing to commit" form (with the latest commit line of each repo from
+     `git log --oneline -n 1` / `git -C data log --oneline -n 1`) and stop.
+2. **Review & safety check**:
+   - Inspect what changed (`git diff <files>` / `git -C data diff <files>` or read
+     new files) so public commit messages describe the real change.
+   - Never commit credentials/tokens/cookies/personal mail bodies. If a file looks
+     like a secret or throwaway scratch, leave it out and list it under
+     **Skipped / ignored**.
+   - Expected public paths (only what actually changed):
      - **workflows & docs**: `.opencode/commands/*`, `AGENTS.md`, `README.md`,
        `output-formats.md`, `job-requirements.md`, `statuses.md`, `.gitignore`,
        `data.example/*`
      - **career-page tooling**: `scripts/career_fetch.py`
      - **tooling**: `scripts/jobber.py`, `scripts/sheet_admin.py`
-     - (nothing under `data/` is ever committed)
-   - Any other changed/new file: read it, and if it is part of the project's
-     workflows/data commit it in the closest matching group; otherwise leave it
-     unstaged and list it under **Skipped / ignored**.
-3. **Commit in logical groups** (one commit per non-empty group, in this order;
-   skip empty groups):
+   - Expected private data paths (`data/`): `.gitignore`, `config.json`,
+     `career_pages.json`, `career-pages.md`, `sites/*.py`,
+     `state/jobs.json`, `state/pending_shortlist.json`, `state/email_cursor.json`,
+     `state/last_decision.json`. Anything else under `data/` — inspect and skip if
+     it is scratch/secret.
+3. **Commit public repo in logical groups** (one commit per non-empty group, in
+   this order; skip empty groups):
    - workflows & docs → e.g. `docs: update workflows, requirements and output formats`
      (or `feat: add <workflow> workflow` when a new workflow was added)
    - career-page tooling → e.g. `feat: update career-page fetch engine`
    - tooling → e.g. `feat: update jobber/sheet tooling` (describe the real change)
    - Stage ONLY that group's files with `git add <explicit files...>` (never
-     `git add -A`), then `git commit -m "<message>"`. Repeat for the next group.
+     `git add -A` in the public repo), `git commit -m "<message>"`.
    - Commit messages: short imperative subject, conventional prefix (`feat:`,
      `docs:`, `chore:`, `fix:`).
-4. **Verify**: `git status --short` should show only intentionally skipped files
-   (ideally empty); `git log --oneline -n <number of commits made>` for the hashes.
-5. **Report** using template **5** in `output-formats.md` exactly.
+4. **Commit private data repo** (if `git -C data status --short` is non-empty):
+   - `git -C data add -A`, then check `git -C data diff --cached --name-only`:
+     must contain only expected `data/` files (no `state/scratch/`, no credentials).
+     If something suspicious is staged, unstage it and note it under
+     **Skipped / ignored**.
+   - `git -C data commit -m "chore: data snapshot"` (one commit per run; optionally
+     add a generic suffix like `- shortlist update` or `- new career page`).
+5. **Push**:
+   - If public commits were made: `git push` (normal push; branch `main`).
+   - If a data commit was made: `git -C data push` (normal push; branch `main`).
+   - If a push fails: report the commit hash + error; the commit stays local and
+     will be pushed on the next run. Do not retry more than once or force-push.
+6. **Verify**: `git status --short` and `git -C data status --short` should be
+   clean (or only intentionally skipped files); collect short hashes from both logs.
+7. **Report** using template **5** in `output-formats.md` exactly.

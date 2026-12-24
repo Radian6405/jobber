@@ -7,11 +7,13 @@ mails.
 
 ## Files
 
-**`data/` is the user-specific folder and is git-ignored / local-only** (personal
-config, state, career pages, custom adapters). Everything outside it is generic
-and can be shared without our data. Never `git add` anything under `data/` (only
-the template `data.example/config.json` is tracked). `job-requirements.md` and
-`statuses.md` stay outside as editable specs.
+**`data/` is the user-specific folder** (personal config, state, career pages,
+custom adapters). It is ignored by the public repo (which tracks only generic
+code/docs + `data.example/config.json`) and is its **own private git repo**
+(`jobber-data`, remote `Radian6405/jobber-data`). Never `git add` anything under
+`data/` in the public repo; `/commit_updates` commits & pushes `data/` to its
+private repo separately. `job-requirements.md` and `statuses.md` stay outside as
+editable specs.
 
 | Path | What |
 | --- | --- |
@@ -26,7 +28,7 @@ the template `data.example/config.json` is tracked). `job-requirements.md` and
 | `.opencode/commands/email_update.md` | Gmail reply scanner playbook (`/email_update`). |
 | `.opencode/commands/add_career_page.md` | Career-page onboarding playbook (`/add_career_page <url>`). |
 | `.opencode/commands/careers_finder.md` | Career-page finder playbook (`/careers_finder [slug]`). |
-| `.opencode/commands/commit_updates.md` | Git commit playbook (`/commit_updates`) for new workflows, docs and tooling (never `data/`). |
+| `.opencode/commands/commit_updates.md` | Commit & push playbook (`/commit_updates`): public `jobber` repo (workflows/docs/tooling) + private `jobber-data` repo (`data/`). |
 | `scripts/career_fetch.py` | Career-page registry CLI + fetch engine (greenhouse, lever, ashby, workday, smartrecruiters, json_api, html_links, custom). |
 | `data/sites/<slug>.py` | Optional custom fetch adapters for non-standard career pages. |
 | `data/state/jobs.json` | Master local state: every job ever seen, status, history, sheet row. **Never edit by hand** — use `jobber.py`. |

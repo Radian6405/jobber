@@ -202,30 +202,35 @@ Rules:
 
 ## 5. `commit_updates` — git commit report
 
-Shown after the agent has committed pending changes (or found none).
+Shown after the agent has committed & pushed pending changes across the public
+`jobber` repo and/or the private `jobber-data` repo (or found none).
 
 ```markdown
 ## commit_updates — <YYYY-MM-DD>
 
-**Status:** committed (<N> commit(s)) | nothing to commit
+**Status:** committed (<N> commit(s): <P> public · <D> data) | nothing to commit
 
 ### Commits
 
-| # | Commit | Message | Files |
-|---|--------|---------|-------|
-| 1 | `<short hash>` | docs: update workflows, requirements and output formats | AGENTS.md, README.md |
+| # | Repo | Commit | Message | Files |
+|---|------|--------|---------|-------|
+| 1 | `jobber` | `<short hash>` | docs: update workflows, requirements and output formats | AGENTS.md, README.md |
+| 2 | `jobber-data` | `<short hash>` | chore: data snapshot | state/jobs.json, state/pending_shortlist.json |
 
 ### Skipped / ignored
 
 _None_
 
-_Working tree clean._
+_Pushed to origin: jobber (main), jobber-data (main)._
+
+_Working trees clean._
 ```
 
 Rules:
-- One row per commit made this run, in the order committed; `Commit` is the short hash; `Files` lists the committed file names (comma-separated, trim to the first 6 + `…` if long).
-- When nothing was committed: `**Status:** nothing to commit`, keep `### Commits` with one row
-  `| — | — | No changes since last commit | latest: \`<last short hash> <last message>\` |` (or `_None_` under the heading — either is fine, keep it short), `### Skipped / ignored` = `_None_`, and the last line `_Working tree clean._`.
+- One row per commit made this run, in commit order. `Repo` is `jobber` (public) or `jobber-data` (private). `Commit` is the short hash. `Files` lists committed file names (comma-separated; trim to first 6 + `…` if long).
+- `Status` counts: `P` = public commits, `D` = data commits, `N = P + D`.
+- When nothing was committed in either repo: `**Status:** nothing to commit`, `### Commits` = `_None_`, `### Skipped / ignored` = `_None_`, last line `_Working trees clean. Nothing pushed._`
 - `### Skipped / ignored` lists files intentionally left uncommitted (secret-looking, scratch, unrelated) with a short reason, or `_None_`.
-- Last line: `_Working tree clean._` when `git status --short` is empty; otherwise `_Uncommitted changes remain: <short reason>._`
+- Push line: `_Pushed to origin: jobber (main), jobber-data (main)._` listing only repos that were pushed this run; if a push failed add e.g. ` (jobber-data push failed: <short error> — commit kept locally)`; if nothing was pushed write `_Nothing pushed._`
+- Last line: `_Working trees clean._` when both `git status --short` and `git -C data status --short` are empty; otherwise `_Uncommitted changes remain: <short reason>._`
 - No other sections.
