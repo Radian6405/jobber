@@ -24,11 +24,11 @@ editable specs.
 | `data.example/config.json` | Template to create your own `data/config.json` (when sharing the repo without `data/`). |
 | `data/career_pages.json` | Registry of career-page sites: platform, config, fetch instructions, notes, counts. Source of truth for `careers_finder`. |
 | `data/career-pages.md` | Auto-generated human-readable view of `data/career_pages.json` (never edit by hand). |
-| `.opencode/commands/linkedin_finder.md` | LinkedIn finder playbook (`/linkedin_finder`). |
-| `.opencode/commands/email_update.md` | Gmail reply scanner playbook (`/email_update`). |
-| `.opencode/commands/add_career_page.md` | Career-page onboarding playbook (`/add_career_page <url>`). |
-| `.opencode/commands/careers_finder.md` | Career-page finder playbook (`/careers_finder [slug]`). |
-| `.opencode/commands/commit_updates.md` | Commit & push playbook (`/commit_updates`): public `jobber` repo (workflows/docs/tooling) + private `jobber-data` repo (`data/`). |
+| `.opencode/playbooks/linkedin_finder.md` | LinkedIn finder playbook (`/linkedin_finder`). |
+| `.opencode/playbooks/email_update.md` | Gmail reply scanner playbook (`/email_update`). |
+| `.opencode/playbooks/add_career_page.md` | Career-page onboarding playbook (`/add_career_page <url>`). |
+| `.opencode/playbooks/careers_finder.md` | Career-page finder playbook (`/careers_finder [slug]`). |
+| `.opencode/playbooks/commit_updates.md` | Commit & push playbook (`/commit_updates`): public `jobber` repo (workflows/docs/tooling) + private `jobber-data` repo (`data/`). |
 | `scripts/career_fetch.py` | Career-page registry CLI + fetch engine (greenhouse, lever, ashby, workday, smartrecruiters, json_api, html_links, custom). |
 | `data/sites/<slug>.py` | Optional custom fetch adapters for non-standard career pages. |
 | `data/state/jobs.json` | Master local state: every job ever seen, status, history, sheet row. **Never edit by hand** — use `jobber.py`. |
@@ -66,15 +66,15 @@ Hi! **jobber** has 5 workflows:
 ## Workflow routing
 
 - User says something like "run linkedin_finder" / `/linkedin_finder` → follow
-  `.opencode/commands/linkedin_finder.md`.
+  `.opencode/playbooks/linkedin_finder.md`.
 - User says "run email_update" / `/email_update` → follow
-  `.opencode/commands/email_update.md`.
+  `.opencode/playbooks/email_update.md`.
 - User gives a career-page link to add ("add_career_page <url>" /
-  `/add_career_page <url>`) → follow `.opencode/commands/add_career_page.md`.
+  `/add_career_page <url>`) → follow `.opencode/playbooks/add_career_page.md`.
 - User says "run careers_finder" / `/careers_finder [slug]` → follow
-  `.opencode/commands/careers_finder.md`.
+  `.opencode/playbooks/careers_finder.md`.
 - User says "run commit_updates" / `/commit_updates` → follow
-  `.opencode/commands/commit_updates.md`.
+  `.opencode/playbooks/commit_updates.md`.
 - User replies to a shortlist ("applying 1,3; skip 2,4" / "all") → follow the
   **Decision** section of whichever finder (linkedin_finder or careers_finder)
   produced the pending shortlist (check the pending file's items/run).

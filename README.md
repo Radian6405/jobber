@@ -7,7 +7,7 @@ and keep the `Result` column updated from Gmail reply mails.
 
 ## Workflows
 
-Each workflow is a playbook in `.opencode/commands/` triggered from chat:
+Each workflow is a playbook in `.opencode/playbooks/`, triggered by its `/command` in `.opencode/commands/`:
 
 | Workflow | Trigger | What it does |
 | --- | --- | --- |
