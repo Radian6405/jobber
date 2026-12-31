@@ -9,6 +9,7 @@ _Last edited: 2026-12-24_
 ## About me
 
 - Experience: **0 years** (fresher)
+- Education: **Bachelor's degree only** — reject any posting that requires a **Master's or PhD** degree (`Master's required`, `MS/PhD`, `PhD degree`, `advanced degree required`, etc.). Master's/PhD listed only as *preferred* is not a disqualifier.
 - Target start: immediate
 - Based in: India
 
@@ -107,6 +108,7 @@ I am a fresher (0 YOE) aiming at roles that ask for around 1 year. A posting is
 - Not full-time (internship / contract / temporary / part-time)
 - Not in India (including "remote - worldwide/global/US only" that excludes India)
 - Requires 2+ years (see above)
+- Requires a Master's or PhD degree (Bachelor's degree only; preferred MS/PhD is fine)
 - Seniority level above entry/associate (senior, lead, staff, principal, manager, architect, director)
 - Non-software roles: QA/QC/test engineer, DevOps/SRE/cloud/platform/support/IT support,
   network/systems admin, sales/marketing/customer success, business analyst, data entry
